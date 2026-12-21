@@ -1,5 +1,3 @@
 module wintermuteconsulting
 
-go 1.23
-
-toolchain go1.26.9
+go 1.27.5

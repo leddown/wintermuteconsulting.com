@@ -205,7 +205,11 @@ func explain(b []byte, err error) string {
 			msg += " (is there a comma after the last item of a block or list?)"
 		case strings.Contains(msg, "after object key:value pair"), strings.Contains(msg, "after array element"):
 			msg += " (is a comma missing at the end of the line above, or a quote inside a text missing its backslash?)"
-		case strings.Contains(msg, "in string literal"):
+		// A line break (or another control character) inside a text. Go 1.27
+		// words it "invalid character '\n' in string"; it said "in string
+		// literal" before. An escape slip ends the same way but begins
+		// "invalid escape sequence", and gets no hint.
+		case strings.HasPrefix(msg, "invalid character ") && strings.HasSuffix(msg, " in string"):
 			msg += " (a text must stay on one line)"
 		}
 		return position(b, syn.Offset) + ": " + msg
