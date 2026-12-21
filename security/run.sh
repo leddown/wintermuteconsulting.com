@@ -22,9 +22,20 @@ FUZZTIME=${FUZZTIME:-2m}
 STRICT=${STRICT:-0}
 
 # Pinned tool versions: bump deliberately, not implicitly via @latest.
-GOVULNCHECK=golang.org/x/vuln/cmd/govulncheck@v1.8.0
-STATICCHECK=honnef.co/go/tools/cmd/staticcheck@v0.8.1
-GOSEC=github.com/securego/gosec/v2/cmd/gosec@v2.29.0
+GOVULNCHECK=golang.org/x/vuln/cmd/govulncheck@v1.11.0
+STATICCHECK=honnef.co/go/tools/cmd/staticcheck@v0.8.2
+GOSEC=github.com/securego/gosec/v2/cmd/gosec@v2.31.0
+
+# Every go command here uses exactly the Go that go.mod names, its bin first on
+# PATH. `go run tool@version` ignores this module, so under GOTOOLCHAIN=auto it
+# builds the scanner with whatever go is installed; one older than go.mod's
+# cannot read the standard library this module builds with (staticcheck:
+# "export data version 5 is greater than maximum supported version 4";
+# govulncheck: "requires go1.27 or later"). A GOTOOLCHAIN already set is kept.
+GOTOOLCHAIN=${GOTOOLCHAIN:-go$(sed -n 's/^go //p' "$repo/go.mod")}
+export GOTOOLCHAIN
+PATH="$(cd "$repo" && go env GOROOT)/bin:$PATH"
+export PATH
 ZAP_IMAGE=ghcr.io/zaproxy/zaproxy:stable
 
 pass=0 fail=0 warn=0 skip=0
