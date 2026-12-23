@@ -1,6 +1,7 @@
 package main
 
 import (
+	"html"
 	"io"
 	"io/fs"
 	"log/slog"
@@ -28,10 +29,10 @@ func TestAboutPage(t *testing.T) {
 		where := path + " " + ua[13:20]
 		checkHTMLPolicy(t, where, body)
 		for _, want := range []string{
-			"<title>About " + site.Name + "</title>",
-			`content="` + site.About.Summary + `"`,
-			site.About.Title,
-			site.About.Principal.Role,
+			"<title>About " + html.EscapeString(site.Name) + "</title>",
+			`content="` + html.EscapeString(site.About.Summary) + `"`,
+			html.EscapeString(site.About.Title),
+			html.EscapeString(site.About.Principal.Role),
 			`href="/static/css/natt.css?v=`,
 			`href="/static/css/about.css?v=`,
 			`href="/#contact"`, // the form lives on the homepage
@@ -110,7 +111,7 @@ func TestAboutShowsPortraitOnceAllRenditionsExist(t *testing.T) {
 	for _, ua := range []string{uaDesktop, uaIPhone} {
 		body := do(h, "GET", "/about", nil, map[string]string{"User-Agent": ua}).Body.String()
 		checkHTMLPolicy(t, "about with portrait", body)
-		for _, want := range []string{`src="/static/images/opt/portrait-960.webp?v=`, `/static/images/opt/portrait-480.webp?v=`, ` 480w, `, `alt="Portrait of ` + site.About.Principal.Name + `"`, `width="960" height="1200"`} {
+		for _, want := range []string{`src="/static/images/opt/portrait-960.webp?v=`, `/static/images/opt/portrait-480.webp?v=`, ` 480w, `, `alt="Portrait of ` + html.EscapeString(site.About.Principal.Name) + `"`, `width="960" height="1200"`} {
 			if !strings.Contains(body, want) {
 				t.Errorf("about with portrait (%s): missing %q", ua[13:20], want)
 			}

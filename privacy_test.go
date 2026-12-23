@@ -24,7 +24,7 @@ func TestPrivacyPage(t *testing.T) {
 		where := path + " " + ua[13:20]
 		checkHTMLPolicy(t, where, body)
 		want := []string{
-			"<title>Privacy policy: " + a.content.Site.Name + "</title>",
+			"<title>Privacy policy: " + html.EscapeString(a.content.Site.Name) + "</title>",
 			`content="` + html.EscapeString(p.Summary) + `"`,
 			html.EscapeString(p.Title),
 			`<time datetime="` + p.Updated + `">` + p.UpdatedText() + `</time>`,

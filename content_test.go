@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/fs"
 	"log/slog"
+	"os"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -20,6 +21,18 @@ import (
 func contentBytes(t *testing.T) []byte {
 	t.Helper()
 	b, err := fs.ReadFile(embedded, contentFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+// fixtureBytes is a content.json that never changes, for the tests that look
+// for particular words in it, so that editing the site's text doesn't break
+// them. When the file gains a text it must have, add it here too.
+func fixtureBytes(t *testing.T) []byte {
+	t.Helper()
+	b, err := os.ReadFile("testdata/content.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,11 +56,11 @@ func TestContentFileIsValid(t *testing.T) {
 }
 
 func TestContentRejectsMistakes(t *testing.T) {
-	good := contentBytes(t)
+	good := fixtureBytes(t)
 	swap := func(old, new string) func(*testing.T) []byte {
 		return func(t *testing.T) []byte {
 			if !bytes.Contains(good, []byte(old)) {
-				t.Fatalf("content.json no longer contains %s: update this test", old)
+				t.Fatalf("testdata/content.json no longer contains %s: update this test", old)
 			}
 			return bytes.Replace(good, []byte(old), []byte(new), 1)
 		}
@@ -111,7 +124,7 @@ func TestContentRejectsMistakes(t *testing.T) {
 // In -dev the file is read again for every page: an edit shows on a refresh,
 // and a broken file shows its error instead of a page.
 func TestDevRereadsContent(t *testing.T) {
-	good := contentBytes(t)
+	good := fixtureBytes(t)
 	file := fstest.MapFS{contentFile: &fstest.MapFile{Data: good}}
 	a, err := newApp(overlayFS{embedded, file}, true, false, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {
